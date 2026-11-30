@@ -10,14 +10,38 @@ let totalHits = 0;
 let transferTimerId = null;
 let transferTimeLeft = 0;
 
+// Загружаем прогресс из localStorage (массив ID пройденных заданий)
+function getCompletedLevels() {
+    const saved = localStorage.getItem('metronoid_completed');
+    return saved ? JSON.parse(saved) : [];
+}
+
+function markLevelCompleted(levelId) {
+    const completed = getCompletedLevels();
+    if (!completed.includes(levelId)) {
+        completed.push(levelId);
+        localStorage.setItem('metronoid_completed', JSON.stringify(completed));
+    }
+}
+
 export function initHub() {
     const taskList = document.getElementById('taskList');
     taskList.innerHTML = '';
+    const completedLevels = getCompletedLevels();
     
     levels.forEach((lvl, index) => {
         const btn = document.createElement('button');
         btn.className = 'task-btn';
-        btn.innerHTML = `${lvl.title}<small>${lvl.description}</small>`;
+        const isDone = completedLevels.includes(lvl.id);
+        const checkmark = isDone ? ' ✅' : '';
+        
+        btn.innerHTML = `${lvl.title}${checkmark}<small>${lvl.description}</small>`;
+        // Если пройдено, делаем рамку зеленой и добавляем свечение
+        if (isDone) {
+            btn.style.borderColor = '#00ff88';
+            btn.style.boxShadow = '0 0 10px rgba(0, 255, 136, 0.4)';
+        }
+        
         btn.addEventListener('click', () => {
             currentLevelIndex = index;
             levelData = levels[currentLevelIndex];
@@ -36,7 +60,7 @@ export function initHub() {
         newBackBtn.addEventListener('click', () => {
             document.getElementById('screen-result').style.display = 'none';
             document.getElementById('screen-hub').style.display = 'flex';
-            initHub();
+            initHub(); // Перерисовываем меню с новыми галочками
         });
     }
 }
@@ -68,17 +92,14 @@ export function startStage() {
         btn.style.display = 'block';
         timerDisplay.style.display = 'block';
 
-        transferTimeLeft = stage.duration; // 120000
+        transferTimeLeft = stage.duration;
         timerDisplay.innerText = formatTime(transferTimeLeft);
 
         if (transferTimerId) clearInterval(transferTimerId);
         
-        // Обновляем таймер каждую секунду
         transferTimerId = setInterval(() => {
             transferTimeLeft -= 1000;
             timerDisplay.innerText = formatTime(transferTimeLeft);
-            
-            // Если время вышло, переходим к поезду (принудительно)
             if (transferTimeLeft <= 0) {
                 clearInterval(transferTimerId);
                 proceedToNextStage();
@@ -88,7 +109,6 @@ export function startStage() {
         const newBtn = btn.cloneNode(true);
         btn.parentNode.replaceChild(newBtn, btn);
         
-        // При клике на кнопку переходим сразу
         newBtn.addEventListener('click', () => {
             clearInterval(transferTimerId);
             proceedToNextStage();
@@ -98,7 +118,6 @@ export function startStage() {
             newBtn.style.display = 'none';
             timerDisplay.style.display = 'none';
             currentStageIndex++;
-            // Небольшая задержка, чтобы игрок понял, что произошло
             setTimeout(() => { startStage(); }, 500);
         }
         
@@ -132,12 +151,17 @@ export function endLevel(status) {
     if (status === 'fail') {
         finalText = levelData.endings.fail;
         color = "#ff4444";
-    } else if (totalHits === 0) {
-        finalText = levelData.endings.perfect;
-        color = "#00ff88";
     } else {
-        finalText = levelData.endings.normal;
-        color = "#ffaa00";
+        // Если дошли до конца без 3 врезаний — задание выполнено, ставим галочку
+        markLevelCompleted(levelData.id);
+        
+        if (totalHits === 0) {
+            finalText = levelData.endings.perfect;
+            color = "#00ff88";
+        } else {
+            finalText = levelData.endings.normal;
+            color = "#ffaa00";
+        }
     }
     
     resScreen.querySelector('.stage-text').innerText = finalText;
