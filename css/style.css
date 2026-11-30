@@ -1,0 +1,25 @@
+body { margin: 0; background: #000; color: #fff; font-family: sans-serif; overflow: hidden; }
+.overlay-screen {
+    position: fixed; inset: 0; background: rgba(13, 21, 32, 0.98);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 50; text-align: center; padding: 20px;
+}
+.overlay-screen h2 { color: #00ff88; margin-bottom: 20px; font-size: 32px; }
+.overlay-screen .stage-text { font-size: 20px; color: #ccc; }
+#gameCanvas { margin: 0 auto; background: #1a2332; max-width: 100%; max-height: 100%; }
+
+.task-btn {
+    padding: 15px 20px;
+    background: #1a2332;
+    border: 2px solid #00ff88;
+    color: #fff;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+}
+.task-btn:hover { background: #00ff88; color: #000; }
+.task-btn small { display: block; font-size: 12px; font-weight: normal; color: #888; margin-top: 5px; }
+.task-btn:hover small { color: #333; }

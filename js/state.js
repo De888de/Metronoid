@@ -1,0 +1,152 @@
+import { levels } from './levels.js';
+import { startGameplay } from './gameplay.js';
+
+export let gameState = 'MENU';
+export let currentLevelIndex = 0;
+export let currentStageIndex = 0;
+export let levelData = levels[currentLevelIndex];
+
+let totalHits = 0; 
+let transferTimerId = null;
+let transferTimeLeft = 0;
+
+export function initHub() {
+    const taskList = document.getElementById('taskList');
+    taskList.innerHTML = '';
+    
+    levels.forEach((lvl, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'task-btn';
+        btn.innerHTML = `${lvl.title}<small>${lvl.description}</small>`;
+        btn.addEventListener('click', () => {
+            currentLevelIndex = index;
+            levelData = levels[currentLevelIndex];
+            currentStageIndex = 0;
+            totalHits = 0;
+            document.getElementById('screen-hub').style.display = 'none';
+            startStage();
+        });
+        taskList.appendChild(btn);
+    });
+
+    const backBtn = document.getElementById('backToHubBtn');
+    if (backBtn) {
+        const newBackBtn = backBtn.cloneNode(true);
+        backBtn.parentNode.replaceChild(newBackBtn, backBtn);
+        newBackBtn.addEventListener('click', () => {
+            document.getElementById('screen-result').style.display = 'none';
+            document.getElementById('screen-hub').style.display = 'flex';
+            initHub();
+        });
+    }
+}
+
+export function startStage() {
+    const stage = levelData.stages[currentStageIndex];
+    if (!stage) { endLevel('win'); return; }
+
+    document.querySelectorAll('.overlay-screen').forEach(el => el.style.display = 'none');
+    
+    if (stage.type === 'map' || stage.type === 'train') {
+        gameState = stage.type.toUpperCase();
+        const screen = document.getElementById('screen-' + stage.type);
+        if (screen) {
+            screen.style.display = 'flex';
+            const textEl = screen.querySelector('.stage-text');
+            if (textEl) textEl.innerText = stage.text;
+        }
+        setTimeout(() => { currentStageIndex++; startStage(); }, stage.duration);
+        
+    } else if (stage.type === 'transfer') {
+        gameState = 'TRANSFER';
+        const screen = document.getElementById('screen-transfer');
+        screen.style.display = 'flex';
+        screen.querySelector('.stage-text').innerText = stage.text;
+        
+        const btn = document.getElementById('transferBtn');
+        const timerDisplay = document.getElementById('transferTimer');
+        btn.style.display = 'block';
+        timerDisplay.style.display = 'block';
+
+        transferTimeLeft = stage.duration; // 120000
+        timerDisplay.innerText = formatTime(transferTimeLeft);
+
+        if (transferTimerId) clearInterval(transferTimerId);
+        
+        // Обновляем таймер каждую секунду
+        transferTimerId = setInterval(() => {
+            transferTimeLeft -= 1000;
+            timerDisplay.innerText = formatTime(transferTimeLeft);
+            
+            // Если время вышло, переходим к поезду (принудительно)
+            if (transferTimeLeft <= 0) {
+                clearInterval(transferTimerId);
+                proceedToNextStage();
+            }
+        }, 1000);
+
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        
+        // При клике на кнопку переходим сразу
+        newBtn.addEventListener('click', () => {
+            clearInterval(transferTimerId);
+            proceedToNextStage();
+        });
+        
+        function proceedToNextStage() {
+            newBtn.style.display = 'none';
+            timerDisplay.style.display = 'none';
+            currentStageIndex++;
+            // Небольшая задержка, чтобы игрок понял, что произошло
+            setTimeout(() => { startStage(); }, 500);
+        }
+        
+    } else if (stage.type === 'gameplay') {
+        gameState = 'GAMEPLAY';
+        document.getElementById('gameCanvas').style.display = 'block';
+        document.getElementById('ui').style.display = 'flex';
+        startGameplay(stage.duration, stage.speed, (hitsThisStage) => {
+            totalHits += hitsThisStage;
+        });
+    }
+}
+
+function formatTime(ms) {
+    let totalSec = Math.ceil(ms / 1000);
+    let m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+    let s = (totalSec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+export function endLevel(status) {
+    gameState = 'RESULT';
+    document.getElementById('gameCanvas').style.display = 'none';
+    document.getElementById('ui').style.display = 'none';
+    const resScreen = document.getElementById('screen-result');
+    resScreen.style.display = 'flex';
+    
+    let finalText = "";
+    let color = "#fff";
+    
+    if (status === 'fail') {
+        finalText = levelData.endings.fail;
+        color = "#ff4444";
+    } else if (totalHits === 0) {
+        finalText = levelData.endings.perfect;
+        color = "#00ff88";
+    } else {
+        finalText = levelData.endings.normal;
+        color = "#ffaa00";
+    }
+    
+    resScreen.querySelector('.stage-text').innerText = finalText;
+    resScreen.querySelector('.stage-text').style.color = color;
+    
+    const titleEl = resScreen.querySelector('h2');
+    if (status === 'fail') titleEl.innerText = "ПРОВАЛ";
+    else if (totalHits === 0) titleEl.innerText = "ИДЕАЛЬНО!";
+    else titleEl.innerText = "НОРМАЛЬНО";
+    
+    titleEl.style.color = color;
+}
