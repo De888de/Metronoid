@@ -8,8 +8,23 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- ГЛАВНОЕ МЕНЮ ЗАДАНИЙ -->
-    <div id="screen-hub" class="overlay-screen" style="display:flex;">
+    <!-- СПЛЭШ -->
+    <div id="splash">
+        <div class="delta-logo">Δ</div>
+        <div class="delta-text">DELTA</div>
+        <div class="hint">TAP TO CONTINUE</div>
+    </div>
+
+    <!-- СТАРТОВЫЙ ЭКРАН -->
+    <div id="startScreen" style="display: none;">
+        <h1>Metronoid</h1>
+        <div class="sub">Metro Runner</div>
+        <div class="desc">Пройди переход метро,<br>не врезавшись в людей</div>
+        <button id="startBtn">НАЧАТЬ</button>
+    </div>
+
+    <!-- ХАБ -->
+    <div id="screen-hub" class="overlay-screen" style="display:none;">
         <h2>Выберите задание</h2>
         <div id="taskList" style="display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 350px;"></div>
     </div>
