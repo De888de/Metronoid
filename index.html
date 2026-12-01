@@ -8,14 +8,12 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- СПЛЭШ -->
     <div id="splash">
         <div class="delta-logo">Δ</div>
         <div class="delta-text">DELTA</div>
         <div class="hint">TAP TO CONTINUE</div>
     </div>
 
-    <!-- СТАРТОВЫЙ ЭКРАН -->
     <div id="startScreen" style="display: none;">
         <h1>Metronoid</h1>
         <div class="sub">Metro Runner</div>
@@ -23,16 +21,18 @@
         <button id="startBtn">НАЧАТЬ</button>
     </div>
 
-    <!-- ХАБ -->
     <div id="screen-hub" class="overlay-screen" style="display:none;">
         <h2>Выберите задание</h2>
         <div id="taskList" style="display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 350px;"></div>
     </div>
 
-    <!-- ЭТАПЫ -->
-    <div id="screen-map" class="overlay-screen" style="display:none;">
-        <h2>Карта</h2><p class="stage-text"></p>
+    <!-- ОБНОВЛЕННЫЙ ЭКРАН КАРТЫ -->
+    <div id="screen-map" class="overlay-screen" style="display:none; padding: 0; background: #0d1520;">
+        <h2 style="position: absolute; top: 20px; z-index: 10; text-shadow: 0 2px 4px #000;">Маршрут</h2>
+        <div id="map-container" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
+        <p class="stage-text" style="position: absolute; bottom: 20px; z-index: 10; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 8px; max-width: 90%;"></p>
     </div>
+
     <div id="screen-train" class="overlay-screen" style="display:none;">
         <h2>🚆 Электричка</h2><p class="stage-text"></p>
     </div>

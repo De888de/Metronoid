@@ -10,7 +10,6 @@ let totalHits = 0;
 let transferTimerId = null;
 let transferTimeLeft = 0;
 
-// Загружаем прогресс из localStorage (массив ID пройденных заданий)
 function getCompletedLevels() {
     const saved = localStorage.getItem('metronoid_completed');
     return saved ? JSON.parse(saved) : [];
@@ -36,7 +35,6 @@ export function initHub() {
         const checkmark = isDone ? ' ✅' : '';
         
         btn.innerHTML = `${lvl.title}${checkmark}<small>${lvl.description}</small>`;
-        // Если пройдено, делаем рамку зеленой и добавляем свечение
         if (isDone) {
             btn.style.borderColor = '#00ff88';
             btn.style.boxShadow = '0 0 10px rgba(0, 255, 136, 0.4)';
@@ -60,7 +58,7 @@ export function initHub() {
         newBackBtn.addEventListener('click', () => {
             document.getElementById('screen-result').style.display = 'none';
             document.getElementById('screen-hub').style.display = 'flex';
-            initHub(); // Перерисовываем меню с новыми галочками
+            initHub();
         });
     }
 }
@@ -71,9 +69,24 @@ export function startStage() {
 
     document.querySelectorAll('.overlay-screen').forEach(el => el.style.display = 'none');
     
-    if (stage.type === 'map' || stage.type === 'train') {
-        gameState = stage.type.toUpperCase();
-        const screen = document.getElementById('screen-' + stage.type);
+    if (stage.type === 'map') {
+        gameState = 'MAP';
+        const screen = document.getElementById('screen-map');
+        screen.style.display = 'flex';
+        const textEl = screen.querySelector('.stage-text');
+        if (textEl) textEl.innerText = stage.text;
+        
+        // Вызываем функцию отрисовки карты из main.js
+        if (window.showRouteMap) {
+            window.showRouteMap();
+        }
+
+        // Держим карту 4.5 секунды, чтобы игрок рассмотрел маршрут
+        setTimeout(() => { currentStageIndex++; startStage(); }, 4500);
+        
+    } else if (stage.type === 'train') {
+        gameState = 'TRAIN';
+        const screen = document.getElementById('screen-train');
         if (screen) {
             screen.style.display = 'flex';
             const textEl = screen.querySelector('.stage-text');
@@ -152,7 +165,6 @@ export function endLevel(status) {
         finalText = levelData.endings.fail;
         color = "#ff4444";
     } else {
-        // Если дошли до конца без 3 врезаний — задание выполнено, ставим галочку
         markLevelCompleted(levelData.id);
         
         if (totalHits === 0) {

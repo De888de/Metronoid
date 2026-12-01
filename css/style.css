@@ -49,3 +49,17 @@ body { margin: 0; background: #000; color: #fff; font-family: sans-serif; overfl
 #startScreen .sub { color: #888; font-size: 15px; margin-bottom: 30px; letter-spacing: 1px; }
 #startScreen .desc { color: #aaa; font-size: 15px; text-align: center; max-width: 260px; line-height: 1.5; margin-bottom: 40px; }
 #startBtn { padding: 14px 50px; font-size: 18px; background: #00ff88; color: #000; border: none; border-radius: 30px; font-weight: bold; cursor: pointer; }
+
+/* Анимация для карты */
+@keyframes pulse-station {
+    0% { r: 6; opacity: 1; }
+    50% { r: 10; opacity: 0.8; }
+    100% { r: 6; opacity: 1; }
+}
+@keyframes dash-route {
+    to { stroke-dashoffset: -100; }
+}
+.route-active {
+    stroke-dasharray: 10;
+    animation: dash-route 1s linear infinite;
+}
