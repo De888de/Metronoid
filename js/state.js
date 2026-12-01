@@ -11,7 +11,28 @@ let transferTimerId = null;
 let transferTimeLeft = 0;
 let mapTimerId = null;
 
+// Получаем сегодняшнюю дату в формате YYYY-MM-DD
+function getTodayDate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Проверка и сброс прогресса, если наступил новый день
+function checkAndResetDaily() {
+    const today = getTodayDate();
+    const lastPlayed = localStorage.getItem('metronoid_last_date');
+    
+    // Если сегодня новый день — стираем все галочки
+    if (lastPlayed !== today) {
+        localStorage.removeItem('metronoid_completed');
+        localStorage.setItem('metronoid_last_date', today);
+    }
+}
+
 function getCompletedLevels() {
+    // Перед получением прогресса проверяем, не наступил ли новый день
+    checkAndResetDaily(); 
+    
     const saved = localStorage.getItem('metronoid_completed');
     return saved ? JSON.parse(saved) : [];
 }
@@ -52,6 +73,22 @@ export function initHub() {
         taskList.appendChild(btn);
     });
 
+    // Проверяем, все ли задания выполнены
+    const allDone = levels.every(lvl => completedLevels.includes(lvl.id));
+    let allDoneEl = document.getElementById('allDoneMessage');
+    
+    if (allDone) {
+        if (!allDoneEl) {
+            allDoneEl = document.createElement('div');
+            allDoneEl.id = 'allDoneMessage';
+            allDoneEl.style.cssText = 'margin-top: 20px; padding: 15px; background: rgba(0, 255, 136, 0.1); border: 2px solid #00ff88; border-radius: 12px; color: #00ff88; font-weight: bold; text-align: center; animation: glow 2s infinite alternate;';
+            allDoneEl.innerText = '🏆 Все задания на сегодня выполнены! Ждем тебя завтра!';
+            taskList.parentNode.appendChild(allDoneEl);
+        }
+    } else {
+        if (allDoneEl) allDoneEl.remove();
+    }
+
     const backBtn = document.getElementById('backToHubBtn');
     if (backBtn) {
         const newBackBtn = backBtn.cloneNode(true);
@@ -77,12 +114,10 @@ export function startStage() {
         const textEl = screen.querySelector('.stage-text');
         if (textEl) textEl.innerText = stage.text;
         
-        // Загружаем карту, но без выделения (ждем кнопки)
         if (window.showRouteMap) {
             window.showRouteMap(null, null);
         }
 
-        // Настраиваем кнопку "Проложить маршрут"
         const routeBtn = document.getElementById('routeBtn');
         if (routeBtn) {
             const newBtn = routeBtn.cloneNode(true);
@@ -92,14 +127,12 @@ export function startStage() {
             newBtn.disabled = false;
             
             newBtn.addEventListener('click', () => {
-                // При нажатии передаем координаты старта и финиша
                 if (window.showRouteMap) {
                     window.showRouteMap(levelData.routeStart, levelData.routeEnd);
                 }
                 newBtn.innerText = 'МАРШРУТ ПРОЛОЖЕН ✅';
                 newBtn.disabled = true;
                 
-                // Через 3 секунды переходим к следующему этапу
                 if (mapTimerId) clearTimeout(mapTimerId);
                 mapTimerId = setTimeout(() => { 
                     currentStageIndex++; 

@@ -63,3 +63,12 @@ body { margin: 0; background: #000; color: #fff; font-family: sans-serif; overfl
     stroke-dasharray: 10;
     animation: dash-route 1s linear infinite;
 }
+
+/* Анимация для плашки "Все задания выполнены" */
+#allDoneMessage {
+    animation: pulse-glow 2s infinite alternate;
+}
+@keyframes pulse-glow {
+    from { box-shadow: 0 0 10px rgba(0, 255, 136, 0.2); }
+    to { box-shadow: 0 0 25px rgba(0, 255, 136, 0.8); }
+}
