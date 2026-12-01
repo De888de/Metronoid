@@ -77,15 +77,14 @@ export function startStage() {
         const textEl = screen.querySelector('.stage-text');
         if (textEl) textEl.innerText = stage.text;
         
-        // Сначала загружаем карту, но не анимируем маршрут
+        // Загружаем карту, но без выделения (ждем кнопки)
         if (window.showRouteMap) {
-            window.showRouteMap(null, null, null); // Передаем null, чтобы карта просто загрузилась
+            window.showRouteMap(null, null);
         }
 
         // Настраиваем кнопку "Проложить маршрут"
         const routeBtn = document.getElementById('routeBtn');
         if (routeBtn) {
-            // Убираем старые обработчики
             const newBtn = routeBtn.cloneNode(true);
             routeBtn.parentNode.replaceChild(newBtn, routeBtn);
             newBtn.style.display = 'block';
@@ -93,14 +92,14 @@ export function startStage() {
             newBtn.disabled = false;
             
             newBtn.addEventListener('click', () => {
-                // При нажатии вызываем анимацию маршрута
+                // При нажатии передаем координаты старта и финиша
                 if (window.showRouteMap) {
-                    window.showRouteMap(stage.routeStart, stage.routeEnd, stage.routeLine);
+                    window.showRouteMap(levelData.routeStart, levelData.routeEnd);
                 }
                 newBtn.innerText = 'МАРШРУТ ПРОЛОЖЕН ✅';
                 newBtn.disabled = true;
                 
-                // Через 3 секунды переходим к следующему этапу (электричка)
+                // Через 3 секунды переходим к следующему этапу
                 if (mapTimerId) clearTimeout(mapTimerId);
                 mapTimerId = setTimeout(() => { 
                     currentStageIndex++; 

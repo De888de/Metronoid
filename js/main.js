@@ -50,7 +50,7 @@ window.addEventListener('keydown', e => {
 });
 
 // --- ЛОГИКА КАРТЫ ---
-window.showRouteMap = async function(routeStartId, routeEndId, routeLineId) {
+window.showRouteMap = async function(routeStart, routeEnd) {
     const container = document.getElementById('map-container');
     if (!container) return;
     
@@ -63,79 +63,50 @@ window.showRouteMap = async function(routeStartId, routeEndId, routeLineId) {
         const svg = container.querySelector('svg');
         if (!svg) return;
         
-        // Если параметров нет — просто показываем карту без выделения
-        if (!routeStartId || !routeEndId || !routeLineId) {
-            svg.querySelectorAll('polyline, circle, text, polygon').forEach(el => {
-                el.style.opacity = '0.6';
-            });
-            svg.style.width = '100%';
-            svg.style.height = '100%';
-            return;
-        }
-        
-        // 1. Гасим всё до 10%
+        // 1. Затемняем всё до 20%
         svg.querySelectorAll('polyline, circle, text, polygon').forEach(el => {
             el.style.transition = 'opacity 0.5s ease';
-            el.style.opacity = '0.1';
+            el.style.opacity = '0.2';
         });
         
-        // 2. Зажигаем ТОЛЬКО нужную линию
-        const line = svg.querySelector('#' + routeLineId);
-        if (line) {
-            line.style.opacity = '1';
+        // 2. Линии делаем чуть видимыми
+        svg.querySelectorAll('polyline').forEach(line => {
+            line.style.opacity = '0.4';
             line.style.strokeDasharray = '15';
-            line.style.animation = 'dash-route 1.5s linear infinite';
-            line.style.filter = 'url(#glow)';
-        }
-        
-        // 3. Зажигаем станции на этой линии (по координатам)
-        // Находим все кружки, которые лежат на пути линии (упрощенно: просто зажигаем все на линии)
-        // Для простоты зажигаем все станции, которые находятся рядом с линией
-        // Но лучше просто зажигать все станции, чтобы не усложнять
-        svg.querySelectorAll('circle').forEach(circle => {
-            circle.style.opacity = '0.8';
+            line.style.animation = 'dash-route 2s linear infinite';
         });
         
-        // 4. Ярко выделяем стартовую и конечную станции
-        const startEl = svg.querySelector('#' + routeStartId);
-        const endEl = svg.querySelector('#' + routeEndId);
-        
-        if (startEl) {
-            startEl.style.opacity = '1';
-            startEl.style.fill = '#00ff88';
-            startEl.style.r = '12';
-            startEl.style.filter = 'url(#glow)';
-            startEl.style.animation = 'pulse-station 1.5s infinite alternate';
-        }
-        
-        if (endEl) {
-            endEl.style.opacity = '1';
-            endEl.style.fill = '#ffcc00';
-            endEl.style.r = '12';
-            endEl.style.filter = 'url(#glow)';
-            endEl.style.animation = 'pulse-station 1.5s infinite alternate 0.5s';
-        }
-        
-        // 5. Подсвечиваем текст только для стартовой и конечной станций
-        const startX = startEl ? parseFloat(startEl.getAttribute('cx')) : 0;
-        const startY = startEl ? parseFloat(startEl.getAttribute('cy')) : 0;
-        const endX = endEl ? parseFloat(endEl.getAttribute('cx')) : 0;
-        const endY = endEl ? parseFloat(endEl.getAttribute('cy')) : 0;
-        
-        svg.querySelectorAll('text').forEach(text => {
-            const x = parseFloat(text.getAttribute('x'));
-            const y = parseFloat(text.getAttribute('y'));
-            const distStart = Math.sqrt((x - startX) ** 2 + (y - startY) ** 2);
-            const distEnd = Math.sqrt((x - endX) ** 2 + (y - endY) ** 2);
+        // 3. Если переданы координаты старта и финиша — рисуем на них кружки
+        if (routeStart && routeEnd) {
+            // Создаем группу для маркеров, чтобы не привязываться к ID
+            const markerGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
             
-            if (distStart < 100 || distEnd < 100) {
-                text.style.opacity = '1';
-                text.style.fontSize = '18px';
-                text.style.fill = '#fff';
-                text.style.fontWeight = 'bold';
-                text.style.filter = 'drop-shadow(0 0 5px #00ff88)';
-            }
-        });
+            // Стартовый кружок (зеленый)
+            const startCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            startCircle.setAttribute('cx', routeStart.x);
+            startCircle.setAttribute('cy', routeStart.y);
+            startCircle.setAttribute('r', '14');
+            startCircle.setAttribute('fill', '#00ff88');
+            startCircle.setAttribute('stroke', '#fff');
+            startCircle.setAttribute('stroke-width', '3');
+            startCircle.setAttribute('filter', 'url(#glow)');
+            startCircle.style.animation = 'pulse-station 1.5s infinite alternate';
+            
+            // Финальный кружок (желтый)
+            const endCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            endCircle.setAttribute('cx', routeEnd.x);
+            endCircle.setAttribute('cy', routeEnd.y);
+            endCircle.setAttribute('r', '14');
+            endCircle.setAttribute('fill', '#ffcc00');
+            endCircle.setAttribute('stroke', '#fff');
+            endCircle.setAttribute('stroke-width', '3');
+            endCircle.setAttribute('filter', 'url(#glow)');
+            endCircle.style.animation = 'pulse-station 1.5s infinite alternate 0.5s';
+            
+            markerGroup.appendChild(startCircle);
+            markerGroup.appendChild(endCircle);
+            svg.appendChild(markerGroup);
+        }
         
         svg.style.width = '100%';
         svg.style.height = '100%';
