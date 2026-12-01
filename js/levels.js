@@ -3,8 +3,11 @@ export const levels = [
         id: 1,
         title: "🌅 Путь на работу",
         description: "Успей на планёрку к 9:00",
+        routeStart: 'work',
+        routeEnd: 'business',
+        routeLine: 'line-green', // Зеленая линия
         stages: [
-            { type: 'map', text: 'Маршрут: Дом -> Станция "Рабочая"', duration: 2000 },
+            { type: 'map', text: 'Маршрут: Дом -> Рабочая', duration: 2000 },
             { type: 'train', text: 'Электричка: Рабочая', duration: 1500 },
             { type: 'gameplay', duration: 20000, speed: 1.0 },
             { type: 'transfer', text: 'Пересадка на "Деловой центр". Успей!', duration: 120000 },
@@ -24,8 +27,11 @@ export const levels = [
         id: 2,
         title: "🏒 Хоккей с друзьями",
         description: "Матч начинается через 20 минут",
+        routeStart: 'sport',
+        routeEnd: 'arena',
+        routeLine: 'line-red', // Красная линия
         stages: [
-            { type: 'map', text: 'Маршрут: Дом -> Спортивная арена', duration: 2000 },
+            { type: 'map', text: 'Маршрут: Спортивная -> Арена', duration: 2000 },
             { type: 'train', text: 'Электричка: Спортивная', duration: 1500 },
             { type: 'gameplay', duration: 20000, speed: 1.1 },
             { type: 'transfer', text: 'Пересадка на "Арена". Болельщики повсюду!', duration: 120000 },
@@ -45,8 +51,11 @@ export const levels = [
         id: 3,
         title: "❤️ Свидание",
         description: "Успей на встречу к 19:00",
+        routeStart: 'dom',
+        routeEnd: 'central',
+        routeLine: 'line-green', // Идем по зеленой до Центральной
         stages: [
-            { type: 'map', text: 'Маршрут: Дом -> Станция "Центральная"', duration: 2000 },
+            { type: 'map', text: 'Маршрут: Дом -> Центральная', duration: 2000 },
             { type: 'train', text: 'Электричка: Центральная', duration: 1500 },
             { type: 'gameplay', duration: 20000, speed: 1.0 },
             { type: 'transfer', text: 'Пересадка на "Кольцевую". Успей купить цветы!', duration: 120000 },
@@ -66,8 +75,11 @@ export const levels = [
         id: 4,
         title: "🌙 Ночной магазин",
         description: "Дешёвая еда ждёт, но уже поздно",
+        routeStart: 'dom',
+        routeEnd: 'dark',
+        routeLine: 'line-green',
         stages: [
-            { type: 'map', text: 'Маршрут: Дом -> Круглосуточный магазин', duration: 2000 },
+            { type: 'map', text: 'Маршрут: Дом -> Тёмная', duration: 2000 },
             { type: 'train', text: 'Электричка: Ночная линия', duration: 1500 },
             { type: 'gameplay', duration: 20000, speed: 0.9 },
             { type: 'transfer', text: 'Пересадка на "Тёмную". Осторожно!', duration: 120000 },
@@ -87,8 +99,11 @@ export const levels = [
         id: 5,
         title: "🏠 Путь домой",
         description: "Последняя электричка. Не опоздай!",
+        routeStart: 'work',
+        routeEnd: 'home',
+        routeLine: 'line-purple', // Идем по фиолетовой
         stages: [
-            { type: 'map', text: 'Маршрут: Работа -> Дом', duration: 2000 },
+            { type: 'map', text: 'Маршрут: Работа -> Домашняя', duration: 2000 },
             { type: 'train', text: 'Электричка: Последняя', duration: 1500 },
             { type: 'gameplay', duration: 20000, speed: 1.2 },
             { type: 'transfer', text: 'Пересадка на "Домашнюю". Последний шанс!', duration: 120000 },

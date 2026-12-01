@@ -9,6 +9,7 @@ export let levelData = levels[currentLevelIndex];
 let totalHits = 0; 
 let transferTimerId = null;
 let transferTimeLeft = 0;
+let mapTimerId = null;
 
 function getCompletedLevels() {
     const saved = localStorage.getItem('metronoid_completed');
@@ -76,13 +77,37 @@ export function startStage() {
         const textEl = screen.querySelector('.stage-text');
         if (textEl) textEl.innerText = stage.text;
         
-        // Вызываем функцию отрисовки карты из main.js
+        // Сначала загружаем карту, но не анимируем маршрут
         if (window.showRouteMap) {
-            window.showRouteMap();
+            window.showRouteMap(null, null, null); // Передаем null, чтобы карта просто загрузилась
         }
 
-        // Держим карту 4.5 секунды, чтобы игрок рассмотрел маршрут
-        setTimeout(() => { currentStageIndex++; startStage(); }, 4500);
+        // Настраиваем кнопку "Проложить маршрут"
+        const routeBtn = document.getElementById('routeBtn');
+        if (routeBtn) {
+            // Убираем старые обработчики
+            const newBtn = routeBtn.cloneNode(true);
+            routeBtn.parentNode.replaceChild(newBtn, routeBtn);
+            newBtn.style.display = 'block';
+            newBtn.innerText = 'ПРОЛОЖИТЬ МАРШРУТ 🗺️';
+            newBtn.disabled = false;
+            
+            newBtn.addEventListener('click', () => {
+                // При нажатии вызываем анимацию маршрута
+                if (window.showRouteMap) {
+                    window.showRouteMap(stage.routeStart, stage.routeEnd, stage.routeLine);
+                }
+                newBtn.innerText = 'МАРШРУТ ПРОЛОЖЕН ✅';
+                newBtn.disabled = true;
+                
+                // Через 3 секунды переходим к следующему этапу (электричка)
+                if (mapTimerId) clearTimeout(mapTimerId);
+                mapTimerId = setTimeout(() => { 
+                    currentStageIndex++; 
+                    startStage(); 
+                }, 3000);
+            });
+        }
         
     } else if (stage.type === 'train') {
         gameState = 'TRAIN';

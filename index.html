@@ -26,11 +26,13 @@
         <div id="taskList" style="display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 350px;"></div>
     </div>
 
-    <!-- ОБНОВЛЕННЫЙ ЭКРАН КАРТЫ -->
     <div id="screen-map" class="overlay-screen" style="display:none; padding: 0; background: #0d1520;">
         <h2 style="position: absolute; top: 20px; z-index: 10; text-shadow: 0 2px 4px #000;">Маршрут</h2>
         <div id="map-container" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
-        <p class="stage-text" style="position: absolute; bottom: 20px; z-index: 10; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 8px; max-width: 90%;"></p>
+        <p class="stage-text" style="position: absolute; bottom: 100px; z-index: 10; background: rgba(0,0,0,0.8); padding: 15px; border-radius: 8px; max-width: 90%;"></p>
+        
+        <!-- КНОПКА ПРОЛОЖИТЬ МАРШРУТ -->
+        <button id="routeBtn" style="position: absolute; bottom: 30px; padding: 12px 30px; background: #00ff88; color: #000; border: none; border-radius: 20px; font-weight: bold; font-size: 16px; cursor: pointer; z-index: 20;">ПРОЛОЖИТЬ МАРШРУТ 🗺️</button>
     </div>
 
     <div id="screen-train" class="overlay-screen" style="display:none;">
